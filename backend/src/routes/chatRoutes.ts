@@ -21,3 +21,4 @@ chatRoutes.get('/:id', validateParams(chatIdParamsSchema), asyncHandler(getChatB
 chatRoutes.delete('/:id', validateParams(chatIdParamsSchema), asyncHandler(removeChatById));
 
 export default chatRoutes;
+

@@ -128,3 +128,4 @@ export async function removeDocument(req: AuthenticatedRequest, res: Response): 
     data: { message: 'Document and all associated chunks and embeddings deleted.' },
   });
 }
+

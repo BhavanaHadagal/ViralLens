@@ -20,3 +20,4 @@ export const chatIdParamsSchema = z.object({
 });
 
 export type AskChatInput = z.infer<typeof askChatSchema>;
+

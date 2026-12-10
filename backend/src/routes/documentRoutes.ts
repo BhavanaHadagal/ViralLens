@@ -34,3 +34,4 @@ documentRoutes.post('/:id/retry', validateParams(documentIdParamsSchema), asyncH
 documentRoutes.delete('/:id', validateParams(documentIdParamsSchema), asyncHandler(removeDocument));
 
 export default documentRoutes;
+
