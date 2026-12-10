@@ -7,3 +7,4 @@ export function asyncHandler<T extends Request = Request>(
     Promise.resolve(fn(req as T, res, next)).catch(next);
   };
 }
+

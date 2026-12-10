@@ -14,3 +14,4 @@ authRoutes.post('/logout', asyncHandler(logout));
 authRoutes.get('/me', requireAuth, asyncHandler(me));
 
 export default authRoutes;
+

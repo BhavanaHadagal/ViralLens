@@ -91,3 +91,4 @@ const chatSchema = new Schema<IChat>(
 chatSchema.index({ userId: 1, updatedAt: -1 });
 
 export const ChatModel = mongoose.model<IChat>('Chat', chatSchema);
+

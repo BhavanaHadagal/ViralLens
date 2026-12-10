@@ -32,3 +32,4 @@ startServer().catch((error) => {
   logger.error('Failed to start server', { message: (error as Error).message });
   process.exit(1);
 });
+

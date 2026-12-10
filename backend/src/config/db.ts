@@ -22,3 +22,4 @@ export async function disconnectDatabase(): Promise<void> {
     logger.info('Disconnected from MongoDB database');
   }
 }
+

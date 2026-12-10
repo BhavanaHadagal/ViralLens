@@ -55,3 +55,4 @@ export const logger = {
   warn: (message: string, meta?: Record<string, unknown>) => writeLog('WARN', message, meta),
   error: (message: string, meta?: Record<string, unknown>) => writeLog('ERROR', message, meta),
 };
+

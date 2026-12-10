@@ -149,3 +149,4 @@ documentSchema.index({ userId: 1, contentHash: 1, isActive: 1 });
 documentSchema.index({ userId: 1, versionGroupId: 1, version: -1 });
 
 export const DocumentModel = mongoose.model<IDocument>('Document', documentSchema);
+

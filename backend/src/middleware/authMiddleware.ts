@@ -51,3 +51,4 @@ export function requireAuth(req: AuthenticatedRequest, _res: Response, next: Nex
     next(new AppError(401, 'Session expired or invalid. Please log in again.', 'INVALID_TOKEN'));
   }
 }
+

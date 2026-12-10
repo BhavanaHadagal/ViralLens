@@ -64,3 +64,4 @@ export async function me(req: AuthenticatedRequest, res: Response): Promise<void
     data: { user },
   });
 }
+

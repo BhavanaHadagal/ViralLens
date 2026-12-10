@@ -94,3 +94,4 @@ export const DocumentChunkModel = mongoose.model<IDocumentChunk>(
   'DocumentChunk',
   documentChunkSchema,
 );
+

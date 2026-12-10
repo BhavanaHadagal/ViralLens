@@ -42,3 +42,4 @@ export async function cleanUploadDir(uploadDir: string): Promise<void> {
     // Directory may not exist yet
   }
 }
+

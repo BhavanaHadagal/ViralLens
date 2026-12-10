@@ -62,3 +62,4 @@ async function setupVectorIndex() {
 }
 
 setupVectorIndex();
+

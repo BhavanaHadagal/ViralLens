@@ -119,3 +119,4 @@ describe('Authentication API (/api/auth)', () => {
     expect(withCookie.body.data.user.email).toBe('david@example.com');
   });
 });
+

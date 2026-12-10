@@ -89,3 +89,4 @@ export async function getCurrentUser(userId: string): Promise<SafeUserDTO> {
   }
   return toSafeUser(user);
 }
+
