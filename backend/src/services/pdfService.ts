@@ -231,7 +231,7 @@ export async function extractPdfPages(filePath: string): Promise<PdfExtractionRe
 
       const positionedItems: PositionedTextItem[] = [];
       for (const item of textContent.items) {
-        if ('str' in item && typeof item.str === 'string') {
+        if ('str' in item && typeof item.str === 'string' && item.str.trim().length > 0) {
           positionedItems.push({
             str: item.str,
             x: item.transform?.[4] ?? 0,
