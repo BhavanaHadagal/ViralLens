@@ -23,6 +23,15 @@ export function PdfPreviewModal({
 
   useEffect(() => {
     if (!documentId) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [documentId, onClose]);
+
+  useEffect(() => {
+    if (!documentId) return;
 
     let active = true;
     let createdUrl: string | null = null;
@@ -42,7 +51,7 @@ export function PdfPreviewModal({
       })
       .catch((err) => {
         if (active) {
-          setError(extractErrorMessage(err, 'Unable to load PDF preview.'));
+          setError(extractErrorMessage(err, 'Unable to open this document right now.'));
         }
       })
       .finally(() => {
@@ -62,14 +71,21 @@ export function PdfPreviewModal({
   const pagedUrl = blobUrl ? `${blobUrl}#page=${pageNumber}` : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
-      <div className="flex h-[85vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl border border-slate-200">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Preview ${documentName}`}
+    >
+      <div className="flex h-[86vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl border border-slate-200 dark:bg-[#111115] dark:border-zinc-800">
+        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 dark:border-zinc-800">
           <div className="flex items-center gap-2.5 min-w-0">
-            <FileText className="h-5 w-5 text-indigo-600 shrink-0" />
+            <FileText className="h-5 w-5 text-indigo-600 dark:text-indigo-400 shrink-0" />
             <div className="min-w-0">
-              <h3 className="text-sm font-semibold text-slate-900 truncate">{documentName}</h3>
-              <p className="text-xs text-slate-500">Previewing Page {pageNumber}</p>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100 truncate">
+                {documentName}
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-zinc-400">Page {pageNumber}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -78,16 +94,16 @@ export function PdfPreviewModal({
                 href={pagedUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
-                Open in Tab
+                Open in new tab
               </a>
             )}
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+              className="rounded-xl p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
               aria-label="Close preview"
             >
               <X className="h-5 w-5" />
@@ -95,16 +111,16 @@ export function PdfPreviewModal({
           </div>
         </div>
 
-        <div className="flex-1 bg-slate-100 relative">
+        <div className="flex-1 bg-slate-100 dark:bg-zinc-950 relative">
           {loading && (
-            <div className="flex h-full items-center justify-center gap-2 text-sm text-slate-600">
-              <Loader2 className="h-5 w-5 animate-spin text-indigo-600" />
-              Loading PDF preview...
+            <div className="flex h-full items-center justify-center gap-2 text-sm text-slate-600 dark:text-zinc-400">
+              <Loader2 className="h-5 w-5 animate-spin text-indigo-600 dark:text-indigo-400" />
+              Opening document...
             </div>
           )}
 
           {error && (
-            <div className="flex h-full items-center justify-center p-6 text-center text-sm text-rose-700">
+            <div className="flex h-full items-center justify-center p-6 text-center text-sm text-rose-700 dark:text-rose-400">
               {error}
             </div>
           )}
@@ -122,4 +138,3 @@ export function PdfPreviewModal({
     </div>
   );
 }
-

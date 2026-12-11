@@ -19,7 +19,7 @@ export function ToastBanner({
   const isSuccess = toast.type === 'success';
   return (
     <div
-      className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm shadow-xs ${
+      className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${
         isSuccess
           ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
           : 'border-rose-200 bg-rose-50 text-rose-900'
@@ -27,7 +27,7 @@ export function ToastBanner({
     >
       <div className="flex items-center gap-2.5">
         {isSuccess ? (
-          <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+          <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0" />
         ) : (
           <AlertCircle className="h-4 w-4 text-rose-600 shrink-0" />
         )}
@@ -44,4 +44,3 @@ export function ToastBanner({
     </div>
   );
 }
-

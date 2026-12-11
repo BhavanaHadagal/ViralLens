@@ -190,5 +190,3 @@ export const chatService = {
   },
 };
 
-export const SWAGGER_DOCS_URL = `${API_BASE_URL}/docs`;
-

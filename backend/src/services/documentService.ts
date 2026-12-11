@@ -12,7 +12,7 @@ import {
 import { logger } from '../utils/logger.js';
 import { getAIProvider } from './aiService.js';
 import { chunkExtractedPages } from './chunkingService.js';
-import { extractPdfPages } from './pdfService.js';
+import { extractPdfPages, type ExtractedPage } from './pdfService.js';
 
 export interface SafeDocumentDTO {
   id: string;
@@ -121,14 +121,47 @@ async function extractChunkAndEmbed(doc: IDocument): Promise<{
     { $set: { processingStage: 'extracting' } },
   );
 
-  const extraction = await extractPdfPages(safePath);
+  let pageCount = 0;
+  let pages: ExtractedPage[] = [];
+
+  try {
+    const extraction = await extractPdfPages(safePath);
+    pageCount = extraction.pageCount;
+    pages = extraction.pages;
+  } catch (error) {
+    const ai = getAIProvider();
+    if (
+      error instanceof AppError &&
+      error.code === 'SCANNED_PDF_NO_TEXT' &&
+      typeof ai.extractScannedPdfPages === 'function'
+    ) {
+      const details = (error.details ?? {}) as { pageCount?: number };
+      pageCount = details.pageCount ?? 1;
+
+      await DocumentModel.updateOne(
+        { _id: doc._id },
+        { $set: { processingStage: 'ocr' } },
+      );
+
+      pages = await ai.extractScannedPdfPages(safePath, pageCount);
+      if (pages.length === 0) {
+        throw new AppError(
+          422,
+          'This PDF appears to be a scanned image with no readable text.',
+          'SCANNED_PDF_OCR_EMPTY',
+        );
+      }
+    } else {
+      throw error;
+    }
+  }
 
   await DocumentModel.updateOne(
     { _id: doc._id },
     { $set: { processingStage: 'chunking' } },
   );
 
-  const drafts = chunkExtractedPages(extraction.pages);
+  const drafts = chunkExtractedPages(pages);
   if (drafts.length === 0) {
     throw new AppError(422, 'Document produced zero text chunks after extraction.', 'EMPTY_CHUNKS');
   }
@@ -160,7 +193,7 @@ async function extractChunkAndEmbed(doc: IDocument): Promise<{
   }));
 
   return {
-    pageCount: extraction.pageCount,
+    pageCount,
     chunks,
   };
 }

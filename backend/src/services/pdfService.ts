@@ -278,8 +278,9 @@ export async function extractPdfPages(filePath: string): Promise<PdfExtractionRe
       if (scannedPages.length > 0) {
         throw new AppError(
           422,
-          `Scanned or image-only PDF detected (no selectable text on pages: ${scannedPages.join(', ')}). Built-in OCR is not enabled in this deployment; please run OCR on this PDF and upload the searchable file.`,
+          `This PDF appears to be a scanned image with no selectable text (pages: ${scannedPages.join(', ')}).`,
           'SCANNED_PDF_NO_TEXT',
+          { pageCount, scannedPages },
         );
       }
       throw new AppError(
