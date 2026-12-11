@@ -358,7 +358,7 @@ Test coverage includes:
 1. **Database**: Provision a MongoDB Atlas cluster, configure IP access / VPC peering, and run `npm --prefix backend run setup:vector-index`.
 2. **Backend (Render / Railway / Fly.io / VM)**:
    - Set all variables from `backend/.env.example` (`NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `GEMINI_API_KEY`, `FRONTEND_URL` pointing to your deployed frontend URL, and persistent volume path for `UPLOAD_DIR`).
-   - On Render, set **Root Directory** to `backend`, **Build Command** to `npm install --include=dev && npm run build`, and **Start Command** to `npm start`. `--include=dev` is required because Render sets `NODE_ENV=production` during install, which would otherwise skip TypeScript.
+   - On Render, set **Root Directory** to `backend` (not the repo root). **Build Command:** `npm install --include=dev && npm run build`. **Start Command:** `npm start`. Do not set Start to `node dist/server.js` from the repo root — that path is empty until the backend TypeScript build runs.
    - Local/VM build & start: `npm --prefix backend run build && npm --prefix backend start`.
 3. **Frontend (Vercel / Netlify / Node)**:
    - Set `NEXT_PUBLIC_API_URL` to your deployed backend `/api` URL (e.g., `https://api.yourdomain.com/api`).
