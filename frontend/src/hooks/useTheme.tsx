@@ -20,8 +20,8 @@ function getSystemTheme(): 'light' | 'dark' {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeMode>('light');
-  const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>('light');
+  const [theme, setThemeState] = useState<ThemeMode>('dark');
+  const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>('dark');
 
   const applyTheme = useCallback((mode: ThemeMode) => {
     const resolved = mode === 'system' ? getSystemTheme() : mode;
@@ -32,14 +32,14 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const saved = (window.localStorage.getItem(THEME_STORAGE_KEY) as ThemeMode | null) ?? 'light';
+    const saved = (window.localStorage.getItem(THEME_STORAGE_KEY) as ThemeMode | null) ?? 'dark';
     setThemeState(saved);
     applyTheme(saved);
 
     const media = window.matchMedia('(prefers-color-scheme: dark)');
     const handleMediaChange = () => {
       const current =
-        (window.localStorage.getItem(THEME_STORAGE_KEY) as ThemeMode | null) ?? 'light';
+        (window.localStorage.getItem(THEME_STORAGE_KEY) as ThemeMode | null) ?? 'dark';
       if (current === 'system') {
         applyTheme('system');
       }
