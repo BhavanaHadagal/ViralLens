@@ -22,16 +22,30 @@ export function createApp() {
     }),
   );
 
-  const allowedOrigins = env.FRONTEND_URL.split(',').map((origin) => origin.trim());
+  const allowedOrigins = new Set(
+    env.FRONTEND_URL.split(',')
+      .map((origin) => origin.trim().replace(/\/+$/, ''))
+      .concat(['http://localhost:3000', 'http://127.0.0.1:3000']),
+  );
 
   app.use(
     cors({
       origin(origin, callback) {
-        if (!origin || allowedOrigins.includes(origin)) {
+        if (!origin) {
           callback(null, true);
           return;
         }
-        callback(new Error('Origin not allowed by CORS'));
+        const normalized = origin.replace(/\/+$/, '');
+        let allowed = allowedOrigins.has(normalized);
+        if (!allowed) {
+          try {
+            const { protocol, hostname } = new URL(normalized);
+            allowed = protocol === 'https:' && hostname.endsWith('.vercel.app');
+          } catch {
+            allowed = false;
+          }
+        }
+        callback(null, allowed);
       },
       credentials: true,
     }),
@@ -41,7 +55,7 @@ export function createApp() {
   app.use(express.urlencoded({ extended: true, limit: '1mb' }));
   app.use(cookieParser());
 
-  app.get('/api/health', (_req, res) => {
+  const healthHandler = (_req: express.Request, res: express.Response) => {
     res.status(200).json({
       success: true,
       data: {
@@ -50,7 +64,10 @@ export function createApp() {
         timestamp: new Date().toISOString(),
       },
     });
-  });
+  };
+
+  app.get('/api/health', healthHandler);
+  app.get('/health', healthHandler);
 
   app.get('/api/docs.json', (_req, res) => {
     res.status(200).json(openApiSpec);
@@ -60,6 +77,11 @@ export function createApp() {
   app.use('/api/auth', authRoutes);
   app.use('/api/documents', documentRoutes);
   app.use('/api/chat', chatRoutes);
+
+  // NEXT_PUBLIC_API_URL is often set to the Render origin without `/api`.
+  app.use('/auth', authRoutes);
+  app.use('/documents', documentRoutes);
+  app.use('/chat', chatRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

@@ -7,8 +7,12 @@ import type {
   User,
 } from '@/types';
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '') || 'http://localhost:5000/api';
+function resolveApiBaseUrl(): string {
+  const raw = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api').replace(/\/+$/, '');
+  return raw.endsWith('/api') ? raw : `${raw}/api`;
+}
+
+const API_BASE_URL = resolveApiBaseUrl();
 
 const TOKEN_STORAGE_KEY = 'virallens_auth_token';
 
@@ -47,6 +51,9 @@ export function extractErrorMessage(error: unknown, fallback = 'Something went w
     const apiMsg = (error.response?.data as { error?: { message?: string } } | undefined)?.error
       ?.message;
     if (apiMsg) return apiMsg;
+    if (!error.response) {
+      return `Cannot reach the API at ${API_BASE_URL}. Set NEXT_PUBLIC_API_URL to your Render URL ending with /api, set FRONTEND_URL on Render to this site, then redeploy.`;
+    }
     if (error.message) return error.message;
   }
   if (error instanceof Error && error.message) {
