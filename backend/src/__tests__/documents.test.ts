@@ -352,5 +352,30 @@ describe('Documents API (/api/documents)', () => {
     expect(await DocumentModel.findById(docId)).toBeNull();
     expect(await DocumentChunkModel.find({ documentId: docId })).toHaveLength(0);
   });
+
+  it('streams a PDF after the local file is deleted by restoring it from GridFS', async () => {
+    const { token } = await registerUser('gridfs@example.com');
+    const pdfBuf = await createPdfBuffer(['Persistent preview source text.']);
+
+    const uploadRes = await request(app)
+      .post('/api/documents/upload')
+      .set('Authorization', `Bearer ${token}`)
+      .attach('file', pdfBuf, { filename: 'notes.pdf', contentType: 'application/pdf' });
+    const docId = uploadRes.body.data.document.id as string;
+    await waitForPendingDocumentTasks();
+
+    const dbDoc = await DocumentModel.findById(docId).lean();
+    expect(dbDoc).not.toBeNull();
+    const storedPath = path.join(env.UPLOAD_DIR_ABS, dbDoc!.storedName);
+    await fs.unlink(storedPath);
+
+    const fileRes = await request(app)
+      .get(`/api/documents/${docId}/file`)
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(fileRes.status).toBe(200);
+    expect(fileRes.headers['content-type']).toMatch(/pdf/);
+    expect(fileRes.body.length).toBeGreaterThan(0);
+  });
 });
 

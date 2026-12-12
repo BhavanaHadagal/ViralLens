@@ -182,7 +182,7 @@ export const documentService = {
           const payload = JSON.parse(text) as { error?: { message?: string; code?: string } };
           if (payload.error?.code === 'FILE_NOT_FOUND') {
             throw new Error(
-              'This PDF is no longer on the server. On Render, attach a persistent disk and set UPLOAD_DIR to that path, then upload the file again.',
+              'This PDF is no longer on the server. Upload the file again to restore preview.',
             );
           }
           if (payload.error?.message) {

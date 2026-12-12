@@ -9,6 +9,7 @@ import {
   sanitizeDisplayFilename,
   validatePdfMagicBytes,
 } from '../utils/fileSecurity.js';
+import { ensureLocalPdf, persistPdfToGridFs } from '../utils/gridFsStorage.js';
 import { logger } from '../utils/logger.js';
 import { getAIProvider } from './aiService.js';
 import { chunkExtractedPages } from './chunkingService.js';
@@ -407,6 +408,13 @@ export async function uploadAndQueueDocument(params: {
     );
   }
 
+  try {
+    await persistPdfToGridFs(file.filename, file.path);
+  } catch (error) {
+    await safeDeleteStoredFile(file.filename).catch(() => undefined);
+    throw error;
+  }
+
   const docId = new mongoose.Types.ObjectId();
   const doc = await DocumentModel.create({
     _id: docId,
@@ -490,6 +498,13 @@ export async function replaceDocumentVersion(params: {
       `This file matches another active document ("${otherDuplicate.originalName}").`,
       'DUPLICATE_DOCUMENT',
     );
+  }
+
+  try {
+    await persistPdfToGridFs(file.filename, file.path);
+  } catch (error) {
+    await safeDeleteStoredFile(file.filename).catch(() => undefined);
+    throw error;
   }
 
   const highestVersionDoc = await DocumentModel.findOne({
@@ -607,7 +622,7 @@ export async function getUserDocumentFileDetails(
     throw new AppError(404, 'Document not found.', 'DOCUMENT_NOT_FOUND');
   }
 
-  const filePath = resolveSafeStoragePath(doc.storedName);
+  const filePath = await ensureLocalPdf(doc.storedName);
   return {
     filePath,
     originalName: doc.originalName,

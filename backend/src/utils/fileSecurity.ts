@@ -92,5 +92,8 @@ export async function safeDeleteStoredFile(storedName: string | undefined | null
       throw err;
     }
   }
+
+  const { deletePdfFromGridFs } = await import('./gridFsStorage.js');
+  await deletePdfFromGridFs(storedName);
 }
 

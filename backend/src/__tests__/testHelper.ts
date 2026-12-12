@@ -20,6 +20,12 @@ export async function clearTestDatabase(): Promise<void> {
   for (const key of Object.keys(collections)) {
     await collections[key].deleteMany({});
   }
+
+  const db = mongoose.connection.db;
+  if (db) {
+    await db.collection('pdfs.files').deleteMany({}).catch(() => undefined);
+    await db.collection('pdfs.chunks').deleteMany({}).catch(() => undefined);
+  }
 }
 
 export async function teardownTestDatabase(): Promise<void> {
