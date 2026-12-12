@@ -46,10 +46,15 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
+function messageFromApiPayload(data: unknown): string | null {
+  if (!data || typeof data !== 'object') return null;
+  const message = (data as { error?: { message?: string } }).error?.message;
+  return typeof message === 'string' && message.length > 0 ? message : null;
+}
+
 export function extractErrorMessage(error: unknown, fallback = 'Something went wrong.'): string {
   if (axios.isAxiosError(error)) {
-    const apiMsg = (error.response?.data as { error?: { message?: string } } | undefined)?.error
-      ?.message;
+    const apiMsg = messageFromApiPayload(error.response?.data);
     if (apiMsg) return apiMsg;
     if (!error.response) {
       return `Cannot reach the API at ${API_BASE_URL}. Set NEXT_PUBLIC_API_URL to your Render URL ending with /api, set FRONTEND_URL on Render to this site, then redeploy.`;
@@ -163,10 +168,34 @@ export const documentService = {
   },
 
   async fetchPdfBlobUrl(id: string): Promise<string> {
-    const res = await apiClient.get<Blob>(`/documents/${id}/file`, {
-      responseType: 'blob',
-    });
-    return URL.createObjectURL(res.data);
+    try {
+      const res = await apiClient.get<Blob>(`/documents/${id}/file`, {
+        responseType: 'blob',
+        headers: { Accept: 'application/pdf' },
+      });
+      const pdfBlob = new Blob([res.data], { type: 'application/pdf' });
+      return URL.createObjectURL(pdfBlob);
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.data instanceof Blob) {
+        const text = await error.response.data.text();
+        try {
+          const payload = JSON.parse(text) as { error?: { message?: string; code?: string } };
+          if (payload.error?.code === 'FILE_NOT_FOUND') {
+            throw new Error(
+              'This PDF is no longer on the server. On Render, attach a persistent disk and set UPLOAD_DIR to that path, then upload the file again.',
+            );
+          }
+          if (payload.error?.message) {
+            throw new Error(payload.error.message);
+          }
+        } catch (parsed) {
+          if (parsed instanceof Error && parsed.name !== 'SyntaxError') {
+            throw parsed;
+          }
+        }
+      }
+      throw error;
+    }
   },
 };
 

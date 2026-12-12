@@ -21,8 +21,8 @@ documentRoutes.use(requireAuth);
 
 documentRoutes.post('/upload', uploadRateLimiter, pdfUploadMiddleware, asyncHandler(uploadDocument));
 documentRoutes.get('/', asyncHandler(listDocuments));
-documentRoutes.get('/:id', validateParams(documentIdParamsSchema), asyncHandler(getDocument));
 documentRoutes.get('/:id/file', validateParams(documentIdParamsSchema), asyncHandler(streamDocumentFile));
+documentRoutes.get('/:id', validateParams(documentIdParamsSchema), asyncHandler(getDocument));
 documentRoutes.post(
   '/:id/replace',
   uploadRateLimiter,

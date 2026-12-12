@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ExternalLink, FileText, Loader2, X } from 'lucide-react';
+import { FileText, Loader2, X } from 'lucide-react';
 import { documentService, extractErrorMessage } from '@/services/api';
+import { PdfViewer } from './PdfViewer';
 
 interface PdfPreviewModalProps {
   documentId: string | null;
@@ -94,9 +95,8 @@ export function PdfPreviewModal({
                 href={pagedUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
               >
-                <ExternalLink className="h-3.5 w-3.5" />
                 Open in new tab
               </a>
             )}
@@ -126,12 +126,7 @@ export function PdfPreviewModal({
           )}
 
           {pagedUrl && !loading && !error && (
-            <iframe
-              key={pagedUrl}
-              src={pagedUrl}
-              title={documentName}
-              className="h-full w-full border-0"
-            />
+            <PdfViewer key={pagedUrl} src={pagedUrl} title={documentName} fileName={documentName} />
           )}
         </div>
       </div>

@@ -24,6 +24,7 @@ import {
 import { CitationChip } from '@/components/CitationChip';
 import { FormattedMessage } from '@/components/FormattedMessage';
 import { Logo } from '@/components/Logo';
+import { PdfViewer } from '@/components/PdfViewer';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
@@ -732,11 +733,11 @@ function ChatWorkspace() {
               </div>
             )}
             {pagedPdfUrl && !loadingPdf && !pdfError && (
-              <iframe
+              <PdfViewer
                 key={pagedPdfUrl}
                 src={pagedPdfUrl}
                 title={`${activeCitation.documentName} page ${activeCitation.pageNumber}`}
-                className="h-full w-full border-0"
+                fileName={activeCitation.documentName}
               />
             )}
           </div>
