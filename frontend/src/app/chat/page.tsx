@@ -732,12 +732,13 @@ function ChatWorkspace() {
                 {pdfError}
               </div>
             )}
-            {pagedPdfUrl && !loadingPdf && !pdfError && (
+            {pdfBlobUrl && !loadingPdf && !pdfError && activeCitation && (
               <PdfViewer
-                key={pagedPdfUrl}
-                src={pagedPdfUrl}
+                key={pdfBlobUrl}
+                src={pdfBlobUrl}
                 title={`${activeCitation.documentName} page ${activeCitation.pageNumber}`}
                 fileName={activeCitation.documentName}
+                pageNumber={activeCitation.pageNumber}
               />
             )}
           </div>

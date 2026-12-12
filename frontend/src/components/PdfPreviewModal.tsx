@@ -125,8 +125,14 @@ export function PdfPreviewModal({
             </div>
           )}
 
-          {pagedUrl && !loading && !error && (
-            <PdfViewer key={pagedUrl} src={pagedUrl} title={documentName} fileName={documentName} />
+          {blobUrl && !loading && !error && (
+            <PdfViewer
+              key={blobUrl}
+              src={blobUrl}
+              title={documentName}
+              fileName={documentName}
+              pageNumber={pageNumber}
+            />
           )}
         </div>
       </div>
