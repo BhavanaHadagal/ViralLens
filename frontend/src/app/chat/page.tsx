@@ -1,6 +1,7 @@
 'use client';
 
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -24,7 +25,6 @@ import {
 import { CitationChip } from '@/components/CitationChip';
 import { FormattedMessage } from '@/components/FormattedMessage';
 import { Logo } from '@/components/Logo';
-import { PdfViewer } from '@/components/PdfViewer';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
@@ -32,6 +32,16 @@ import { useToast } from '@/components/ui/ToastProvider';
 import { useAuth } from '@/hooks/useAuth';
 import { chatService, documentService, extractErrorMessage } from '@/services/api';
 import type { ChatMessage, ChatSummary, Citation, DocumentItem } from '@/types';
+
+const PdfViewer = dynamic(() => import('@/components/PdfViewer'), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-full items-center justify-center gap-2 text-xs text-zinc-400">
+      <Loader2 className="h-4 w-4 animate-spin text-indigo-400" />
+      Opening PDF...
+    </div>
+  ),
+});
 
 const SUGGESTED_PROMPTS = [
   'Summarize my document.',

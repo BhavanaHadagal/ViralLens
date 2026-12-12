@@ -1,9 +1,19 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { FileText, Loader2, X } from 'lucide-react';
 import { documentService, extractErrorMessage } from '@/services/api';
-import { PdfViewer } from './PdfViewer';
+
+const PdfViewer = dynamic(() => import('./PdfViewer'), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-full items-center justify-center gap-2 text-sm text-zinc-400">
+      <Loader2 className="h-5 w-5 animate-spin text-indigo-400" />
+      Opening document...
+    </div>
+  ),
+});
 
 interface PdfPreviewModalProps {
   documentId: string | null;

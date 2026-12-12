@@ -2,11 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Download, Loader2 } from 'lucide-react';
-import { getDocument, GlobalWorkerOptions, version, type PDFDocumentProxy } from 'pdfjs-dist';
-
-if (typeof window !== 'undefined') {
-  GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${version}/build/pdf.worker.min.mjs`;
-}
+import type { PDFDocumentProxy } from 'pdfjs-dist';
 
 interface PdfViewerProps {
   src: string;
@@ -43,13 +39,16 @@ export function PdfViewer({ src, title, fileName, pageNumber = 1 }: PdfViewerPro
       setPdf(null);
       setPageCount(0);
 
+      const pdfjs = await import('pdfjs-dist');
+      pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+
       const bytes = await fetch(pdfUrl).then((response) => {
         if (!response.ok) {
           throw new Error('Unable to read the PDF file.');
         }
         return response.arrayBuffer();
       });
-      const task = getDocument({ data: new Uint8Array(bytes) });
+      const task = pdfjs.getDocument({ data: new Uint8Array(bytes) });
       const doc = await task.promise;
       if (cancelled) {
         void doc.destroy();
@@ -182,3 +181,5 @@ export function PdfViewer({ src, title, fileName, pageNumber = 1 }: PdfViewerPro
     </div>
   );
 }
+
+export default PdfViewer;
