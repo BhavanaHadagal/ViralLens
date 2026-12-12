@@ -360,7 +360,7 @@ function ChatWorkspace() {
   );
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-50 dark:bg-[#09090b]">
+    <div className="flex h-dvh max-h-dvh overflow-hidden bg-slate-50 dark:bg-[#09090b]">
       {/* Desktop Left Sidebar */}
       <aside className="hidden md:flex shrink-0">{sidebarBody}</aside>
 
@@ -376,9 +376,9 @@ function ChatWorkspace() {
       )}
 
       {/* Center Chat Area */}
-      <div className="flex flex-1 flex-col min-w-0 bg-slate-50/70 dark:bg-[#09090b]">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-slate-50/70 dark:bg-[#09090b]">
         {/* Top Bar */}
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-white px-4 sm:px-6 py-3 dark:border-zinc-800 dark:bg-[#111115]">
+        <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-white px-4 sm:px-6 py-3 dark:border-zinc-800 dark:bg-[#111115]">
           <div className="flex items-center gap-2.5">
             <button
               type="button"
@@ -471,7 +471,7 @@ function ChatWorkspace() {
         </header>
 
         {/* Thread */}
-        <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-6">
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 sm:px-6 py-6">
           <div className="mx-auto max-w-3xl space-y-5">
             {loadingInit ? (
               <div className="space-y-4 py-8">
@@ -641,7 +641,7 @@ function ChatWorkspace() {
         </div>
 
         {/* Composer */}
-        <div className="border-t border-slate-200/80 bg-white px-4 sm:px-6 py-3.5 dark:border-zinc-800 dark:bg-[#111115]">
+        <div className="shrink-0 border-t border-slate-200/80 bg-white px-4 sm:px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-zinc-800 dark:bg-[#111115]">
           <form
             onSubmit={(e) => {
               e.preventDefault();
