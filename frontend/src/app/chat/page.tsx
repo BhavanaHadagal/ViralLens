@@ -8,7 +8,6 @@ import {
   AlertCircle,
   Check,
   Copy,
-  ExternalLink,
   FileText,
   Filter,
   FolderOpen,
@@ -257,9 +256,6 @@ function ChatWorkspace() {
       </div>
     );
   }
-
-  const pagedPdfUrl =
-    pdfBlobUrl && activeCitation ? `${pdfBlobUrl}#page=${activeCitation.pageNumber}` : null;
 
   const sidebarBody = (
     <div className="flex h-full w-72 flex-col justify-between border-r border-slate-200/90 bg-white dark:border-zinc-800 dark:bg-[#111115]">
@@ -687,7 +683,7 @@ function ChatWorkspace() {
 
       {/* Right Source & PDF Preview Panel */}
       {activeCitation && (
-        <aside className="fixed inset-y-0 right-0 z-40 w-full sm:w-[440px] lg:static lg:w-[420px] shrink-0 flex flex-col border-l border-slate-200 bg-white shadow-xl lg:shadow-none dark:border-zinc-800 dark:bg-[#111115]">
+        <aside className="fixed inset-y-0 right-0 z-40 flex h-screen w-full min-h-0 flex-col overflow-hidden border-l border-slate-200 bg-white shadow-xl sm:w-[440px] lg:static lg:h-auto lg:w-[420px] lg:shadow-none dark:border-zinc-800 dark:bg-[#111115]">
           <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5 dark:border-zinc-800">
             <div className="min-w-0">
               <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100 truncate">
@@ -699,17 +695,6 @@ function ChatWorkspace() {
               </p>
             </div>
             <div className="flex items-center gap-1.5">
-              {pagedPdfUrl && (
-                <a
-                  href={pagedPdfUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
-                  title="Open PDF page in new tab"
-                >
-                  <ExternalLink className="h-4 w-4" />
-                </a>
-              )}
               <button
                 type="button"
                 onClick={() => setActiveCitation(null)}
@@ -730,7 +715,7 @@ function ChatWorkspace() {
             </p>
           </div>
 
-          <div className="flex-1 bg-slate-100 dark:bg-zinc-950 relative">
+          <div className="relative min-h-0 flex-1 overflow-hidden bg-slate-100 dark:bg-zinc-950">
             {loadingPdf && (
               <div className="flex h-full items-center justify-center gap-2 text-xs text-slate-600 dark:text-zinc-400">
                 <Loader2 className="h-4 w-4 animate-spin text-indigo-600 dark:text-indigo-400" />

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Download, Loader2 } from 'lucide-react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 
@@ -16,11 +16,11 @@ function fileUrl(src: string): string {
 }
 
 export function PdfViewer({ src, title, fileName, pageNumber = 1 }: PdfViewerProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const canvasRefs = useRef<Array<HTMLCanvasElement | null>>([]);
-  const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const pdfRef = useRef<PDFDocumentProxy | null>(null);
   const [pageCount, setPageCount] = useState(0);
-  const [currentPage, setCurrentPage] = useState(pageNumber);
+  const [currentPage, setCurrentPage] = useState(Math.max(pageNumber, 1));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const pdfUrl = fileUrl(src);
@@ -31,13 +31,15 @@ export function PdfViewer({ src, title, fileName, pageNumber = 1 }: PdfViewerPro
 
   useEffect(() => {
     let cancelled = false;
-    let destroyDoc: PDFDocumentProxy | null = null;
 
     async function load() {
       setLoading(true);
       setError(null);
-      setPdf(null);
       setPageCount(0);
+      if (pdfRef.current) {
+        void pdfRef.current.destroy();
+        pdfRef.current = null;
+      }
 
       const pdfjs = await import('pdfjs-dist');
       pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
@@ -54,8 +56,7 @@ export function PdfViewer({ src, title, fileName, pageNumber = 1 }: PdfViewerPro
         void doc.destroy();
         return;
       }
-      destroyDoc = doc;
-      setPdf(doc);
+      pdfRef.current = doc;
       setPageCount(doc.numPages);
       setCurrentPage((page) => Math.min(Math.max(page, 1), doc.numPages));
     }
@@ -72,59 +73,73 @@ export function PdfViewer({ src, title, fileName, pageNumber = 1 }: PdfViewerPro
 
     return () => {
       cancelled = true;
-      if (destroyDoc) void destroyDoc.destroy();
+      if (pdfRef.current) {
+        void pdfRef.current.destroy();
+        pdfRef.current = null;
+      }
     };
   }, [pdfUrl]);
 
-  useLayoutEffect(() => {
-    if (loading || !pdf || pageCount === 0) return;
-
-    let cancelled = false;
-    const documentProxy = pdf;
-    const containerWidth = containerRef.current?.clientWidth ?? 640;
-
-    async function renderPages() {
-      for (let index = 1; index <= pageCount; index += 1) {
-        const page = await documentProxy.getPage(index);
-        if (cancelled) return;
-        const canvas = canvasRefs.current[index - 1];
-        if (!canvas) continue;
-
-        const base = page.getViewport({ scale: 1 });
-        const scale = Math.max((containerWidth - 24) / base.width, 0.5);
-        const viewport = page.getViewport({ scale });
-        const outputScale = window.devicePixelRatio || 1;
-        canvas.width = Math.floor(viewport.width * outputScale);
-        canvas.height = Math.floor(viewport.height * outputScale);
-        canvas.style.width = `${Math.floor(viewport.width)}px`;
-        canvas.style.height = `${Math.floor(viewport.height)}px`;
-
-        await page.render({ canvas, viewport }).promise;
-      }
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (loading || error || !pdfRef.current || !canvasRef.current || !frame || pageCount === 0) {
+      return;
     }
 
-    void renderPages();
+    let cancelled = false;
+
+    async function renderCurrentPage() {
+      const doc = pdfRef.current;
+      const canvas = canvasRef.current;
+      if (!doc || !canvas || !frame) return;
+
+      const page = await doc.getPage(currentPage);
+      if (cancelled) return;
+
+      const base = page.getViewport({ scale: 1 });
+      const availableWidth = Math.max(frame.clientWidth - 16, 120);
+      const availableHeight = Math.max(frame.clientHeight - 16, 120);
+      const scale = Math.min(availableWidth / base.width, availableHeight / base.height);
+      const viewport = page.getViewport({ scale });
+      const outputScale = window.devicePixelRatio || 1;
+
+      canvas.width = Math.floor(viewport.width * outputScale);
+      canvas.height = Math.floor(viewport.height * outputScale);
+      canvas.style.width = `${Math.floor(viewport.width)}px`;
+      canvas.style.height = `${Math.floor(viewport.height)}px`;
+
+      await page.render({ canvas, viewport }).promise;
+    }
+
+    void renderCurrentPage();
+    const observer = new ResizeObserver(() => {
+      void renderCurrentPage();
+    });
+    observer.observe(frame);
+
     return () => {
       cancelled = true;
+      observer.disconnect();
     };
-  }, [pdf, pageCount, loading]);
+  }, [currentPage, pageCount, loading, error]);
 
-  useEffect(() => {
-    canvasRefs.current[currentPage - 1]?.scrollIntoView({ block: 'start' });
-  }, [currentPage, pageCount]);
-
-  const goToPage = (next: number) => {
-    if (next < 1 || next > pageCount) return;
-    setCurrentPage(next);
+  const downloadPdf = () => {
+    const link = document.createElement('a');
+    link.href = pdfUrl;
+    link.download = fileName;
+    link.rel = 'noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
   };
 
   return (
-    <div className="flex h-full w-full flex-col bg-zinc-950" aria-label={title}>
-      <div className="flex items-center justify-between gap-2 border-b border-zinc-800 bg-[#111115] px-3 py-2">
+    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-zinc-950" aria-label={title}>
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-zinc-800 bg-[#111115] px-3 py-2">
         <div className="flex items-center gap-1">
           <button
             type="button"
-            onClick={() => goToPage(currentPage - 1)}
+            onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
             disabled={currentPage <= 1}
             className="rounded-lg p-1.5 text-zinc-300 hover:bg-zinc-800 disabled:opacity-40"
             aria-label="Previous page"
@@ -136,7 +151,7 @@ export function PdfViewer({ src, title, fileName, pageNumber = 1 }: PdfViewerPro
           </span>
           <button
             type="button"
-            onClick={() => goToPage(currentPage + 1)}
+            onClick={() => setCurrentPage((page) => Math.min(pageCount, page + 1))}
             disabled={currentPage >= pageCount}
             className="rounded-lg p-1.5 text-zinc-300 hover:bg-zinc-800 disabled:opacity-40"
             aria-label="Next page"
@@ -144,21 +159,21 @@ export function PdfViewer({ src, title, fileName, pageNumber = 1 }: PdfViewerPro
             <ChevronRight className="h-4 w-4" />
           </button>
         </div>
-        <a
-          href={pdfUrl}
-          download={fileName}
+        <button
+          type="button"
+          onClick={downloadPdf}
           className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800"
         >
           <Download className="h-3.5 w-3.5" />
           Download
-        </a>
+        </button>
       </div>
 
-      <div ref={containerRef} className="relative min-h-0 flex-1 overflow-auto px-3 py-3">
+      <div ref={frameRef} className="relative min-h-0 flex-1 overflow-hidden p-2">
         {loading && (
           <div className="flex h-full items-center justify-center gap-2 text-sm text-zinc-400">
             <Loader2 className="h-5 w-5 animate-spin text-indigo-400" />
-            Rendering PDF...
+            Opening page {currentPage}...
           </div>
         )}
         {error && (
@@ -166,16 +181,10 @@ export function PdfViewer({ src, title, fileName, pageNumber = 1 }: PdfViewerPro
             {error}
           </div>
         )}
-        <div className={`mx-auto flex w-full max-w-3xl flex-col items-center gap-3 ${loading || error ? 'hidden' : ''}`}>
-          {Array.from({ length: pageCount }, (_, index) => (
-            <canvas
-              key={`${pdfUrl}-${index}`}
-              ref={(node) => {
-                canvasRefs.current[index] = node;
-              }}
-              className="w-full rounded-md bg-white shadow-sm"
-            />
-          ))}
+        <div
+          className={`flex h-full w-full items-center justify-center ${loading || error ? 'hidden' : ''}`}
+        >
+          <canvas ref={canvasRef} className="max-h-full max-w-full rounded-md bg-white shadow-sm" />
         </div>
       </div>
     </div>
